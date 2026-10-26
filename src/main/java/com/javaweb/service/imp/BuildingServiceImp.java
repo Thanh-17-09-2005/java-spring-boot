@@ -2,6 +2,7 @@ package com.javaweb.service.imp;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
@@ -17,8 +18,8 @@ public class BuildingServiceImp implements BuildingService {
     private BuildingRepository buildingRepository;
 
     @Override
-    public List<BuildingDTO> findAll(String name, Long district) {
-        List<BuildingEntity> buildingEntities = buildingRepository.findAll(name, district);
+    public List<BuildingDTO> findAll(Map<String, Object> params) {
+        List<BuildingEntity> buildingEntities = buildingRepository.findAll(params);
 
         List<BuildingDTO> result = new ArrayList<>();
         
