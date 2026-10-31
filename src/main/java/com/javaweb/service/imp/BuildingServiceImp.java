@@ -9,7 +9,9 @@ import org.springframework.stereotype.Service;
 
 import com.javaweb.model.BuildingDTO;
 import com.javaweb.repository.BuildingRepository;
+import com.javaweb.repository.DistrictRepository;
 import com.javaweb.repository.entity.BuildingEntity;
+import com.javaweb.repository.entity.DistrictEntity;
 import com.javaweb.service.BuildingService;
 
 @Service 
@@ -17,18 +19,29 @@ public class BuildingServiceImp implements BuildingService {
     @Autowired 
     private BuildingRepository buildingRepository;
 
+    @Autowired 
+    private DistrictRepository districtRepository;
+
     @Override
-    public List<BuildingDTO> findAll(Map<String, Object> params) {
-        List<BuildingEntity> buildingEntities = buildingRepository.findAll(params);
+    public List<BuildingDTO> findAll(Map<String, Object> params, List<String> typeCode) {
+        List<BuildingEntity> buildingEntities = buildingRepository.findAll(params, typeCode);
 
         List<BuildingDTO> result = new ArrayList<>();
         
         for (BuildingEntity item : buildingEntities) {
             BuildingDTO building = new BuildingDTO();
 
+            DistrictEntity district = districtRepository.findNameById(item.getDistrictId());
+
             building.setName(item.getName());
-            building.setAddress(item.getStreet() + ", " + item.getWard());
+            building.setAddress(item.getStreet() + ", " + item.getWard() + ", " + district.getName());
             building.setNumberOfBasement(item.getNumberOfBasement());
+            building.setFloorArea(item.getFloorArea());
+            building.setRentPrice(item.getRentPrice());
+            building.setManagerName(item.getManagerName());
+            building.setManagerPhoneNumber(item.getManagerPhoneNumber());
+            building.setServiceFee(item.getServiceFee());
+            building.setBrokerageFee(item.getBrokerageFee());
 
             result.add(building);
         }

@@ -6,5 +6,5 @@ import java.util.Map;
 import com.javaweb.model.BuildingDTO;
 
 public interface BuildingService {
-    public List<BuildingDTO> findAll(Map<String, Object> params);
+    public List<BuildingDTO> findAll(Map<String, Object> params, List<String> typeCode);
 }
