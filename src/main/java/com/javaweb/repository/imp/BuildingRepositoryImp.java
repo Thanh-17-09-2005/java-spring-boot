@@ -2,7 +2,6 @@ package com.javaweb.repository.imp;
 
 import java.sql.Statement;
 import java.sql.Connection;
-import java.sql.DriverManager;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.util.ArrayList;
@@ -14,15 +13,12 @@ import org.springframework.stereotype.Repository;
 
 import com.javaweb.repository.BuildingRepository;
 import com.javaweb.repository.entity.BuildingEntity;
+import com.javaweb.utils.ConnectionJDBCUtil;
 import com.javaweb.utils.NumberUtil;
 import com.javaweb.utils.StringUtil;
 
 @Repository 
 public class BuildingRepositoryImp implements BuildingRepository {
-    private static final String DB_URL = "jdbc:mysql://localhost:3306/estatebasic";
-    private static final String USER = "root";
-    private static final String PASS = "1234";
-
     @Override
     public List<BuildingEntity> findAll(Map<String, Object> params, List<String> typeCode) {
         StringBuilder sql = new StringBuilder(" SELECT b.id, b.name, b.districtid, b.street, b.ward, b.numberofbasement, b.floorarea, b.rentprice, b.managername, b.managerphonenumber, b.servicefee, b.brokeragefee "
@@ -41,7 +37,7 @@ public class BuildingRepositoryImp implements BuildingRepository {
 
         List<BuildingEntity> result = new ArrayList<>();
 
-        try (Connection conn = DriverManager.getConnection(DB_URL, USER, PASS);
+        try (Connection conn = ConnectionJDBCUtil.getConnection();
                 Statement stmt = conn.createStatement();
                 ResultSet rs = stmt.executeQuery(sql.toString());) {
 
@@ -65,8 +61,7 @@ public class BuildingRepositoryImp implements BuildingRepository {
             }
             
         } catch (SQLException e) {
-            e.printStackTrace();;
-            System.out.println("Connected database failed...");
+            e.printStackTrace();
         }
 
         return result;
@@ -80,13 +75,6 @@ public class BuildingRepositoryImp implements BuildingRepository {
         if (typeCode != null && !typeCode.isEmpty()) {
             sql.append(" INNER JOIN buildingrenttype brt ON b.id = brt.buildingid ");
             sql.append(" INNER JOIN renttype rt ON brt.renttypeid = rt.id ");
-        }
-
-        String rentAreaFrom = (String) params.get("areaFrom");
-        String rentAreaTo = (String) params.get("areaTo");
-
-        if (StringUtil.checkString(rentAreaFrom) || StringUtil.checkString(rentAreaTo)) {
-            sql.append(" INNER JOIN rentarea ra ON b.id = ra.buildingid ");
         }
     }
     
@@ -119,12 +107,18 @@ public class BuildingRepositoryImp implements BuildingRepository {
         String rentAreaFrom = (String) params.get("areaFrom");
         String rentAreaTo = (String) params.get("areaTo");
 
-        if (StringUtil.checkString(rentAreaFrom)) {
-            where.append(" AND ra.value >= " + rentAreaFrom + " ");
-        }
+        if (StringUtil.checkString(rentAreaFrom) || StringUtil.checkString(rentAreaTo)) {
+            where.append(" AND EXISTS (SELECT * FROM rentarea ra WHERE ra.buildingid = b.id ");
 
-        if (StringUtil.checkString(rentAreaTo)) {
-            where.append(" AND ra.value <= " + rentAreaTo + " ");
+            if (StringUtil.checkString(rentAreaFrom)) {
+                where.append(" AND ra.value >= " + rentAreaFrom + " ");
+            }
+
+            if (StringUtil.checkString(rentAreaTo)) {
+                where.append(" AND ra.value <= " + rentAreaTo + " ");
+            }
+
+            where.append(" ) ");
         }
 
         String rentPriceFrom = (String) params.get("rentPriceFrom");
@@ -138,18 +132,6 @@ public class BuildingRepositoryImp implements BuildingRepository {
             where.append(" AND b.rentprice <= " + rentPriceTo + " ");
         }
 
-        /*
-        // java 7 
-        if (typeCode != null && !typeCode.isEmpty()) {
-            List<String> code = new ArrayList<>();
-
-            for (String item : typeCode) code.add("'" + item + "'");
-
-            where.append(" AND rt.code IN(" + String.join(",", code) + ") ");
-        }
-        */
-
-        // java 8
         if (typeCode != null && !typeCode.isEmpty()) {
             String codes = typeCode.stream()
                             .map(item -> "'" + item + "'")
