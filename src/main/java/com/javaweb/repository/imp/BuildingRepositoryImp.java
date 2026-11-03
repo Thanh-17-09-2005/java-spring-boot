@@ -1,35 +1,34 @@
 package com.javaweb.repository.imp;
 
 import java.sql.Statement;
+import java.lang.reflect.Field;
 import java.sql.Connection;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Map;
 import java.util.stream.Collectors;
 
 import org.springframework.stereotype.Repository;
 
+import com.javaweb.builder.BuildingSearchBuilder;
 import com.javaweb.repository.BuildingRepository;
 import com.javaweb.repository.entity.BuildingEntity;
 import com.javaweb.utils.ConnectionJDBCUtil;
-import com.javaweb.utils.NumberUtil;
-import com.javaweb.utils.StringUtil;
 
 @Repository 
 public class BuildingRepositoryImp implements BuildingRepository {
     @Override
-    public List<BuildingEntity> findAll(Map<String, Object> params, List<String> typeCode) {
+    public List<BuildingEntity> findAll(BuildingSearchBuilder builder) {
         StringBuilder sql = new StringBuilder(" SELECT b.id, b.name, b.districtid, b.street, b.ward, b.numberofbasement, b.floorarea, b.rentprice, b.managername, b.managerphonenumber, b.servicefee, b.brokeragefee "
                                             + " FROM building b ");
 
-        joinTable(params, typeCode, sql);
+        joinTable(builder, sql);
 
         StringBuilder where = new StringBuilder(" WHERE 1 = 1 ");
 
-        queryNormal(params, where);
-        querySpecial(params, typeCode, where);
+        queryNormal(builder, where);
+        querySpecial(builder, where);
 
         where.append(" GROUP BY b.id; ");
 
@@ -67,70 +66,85 @@ public class BuildingRepositoryImp implements BuildingRepository {
         return result;
     }
 
-    private static void joinTable(Map<String, Object> params, List<String> typeCode, StringBuilder sql) {
-        String staffId = (String) params.get("staffId");
+    private static void joinTable(BuildingSearchBuilder builder, StringBuilder sql) {
+        Integer staffId = builder.getStaffId();
+        if (staffId != null) {
+            sql.append(" INNER JOIN assignmentbuilding ab ON b.id = ab.buildingid ");
+        }
 
-        if (StringUtil.checkString(staffId)) sql.append(" INNER JOIN assignmentbuilding ab ON b.id = ab.buildingid ");
-
+        List<String> typeCode = builder.getTypeBuilding();
         if (typeCode != null && !typeCode.isEmpty()) {
             sql.append(" INNER JOIN buildingrenttype brt ON b.id = brt.buildingid ");
             sql.append(" INNER JOIN renttype rt ON brt.renttypeid = rt.id ");
         }
     }
     
-    private static void queryNormal(Map<String, Object> params, StringBuilder where) {
-        for (Map.Entry<String, Object> param : params.entrySet()) {
-            if (!param.getKey().equals("staffId") && 
-                    !param.getKey().equals("typeCode") && 
-                    !param.getKey().startsWith("area") &&
-                    !param.getKey().startsWith("rentPrice")) {
-                String value = param.getValue().toString();
+    private static void queryNormal(BuildingSearchBuilder builder, StringBuilder where) {
+        try {
+            Field[] fileds = BuildingSearchBuilder.class.getDeclaredFields();
 
-                if (StringUtil.checkString(value)) {
-                    if (NumberUtil.isNumber(value)) {
-                        where.append(" AND b." + param.getKey() + " = " + value + " ");
-                    } else {
-                        where.append(" AND b." + param.getKey() + " LIKE '%" + value + "%' ");
+            for (Field field : fileds) {
+                field.setAccessible(true);
+                String fieldName = field.getName();
+
+                if (!fieldName.equals("staffId")  
+                        && !fieldName.equals("typeCode")  
+                        && !fieldName.startsWith("area") 
+                        && !fieldName.startsWith("rentPrice")) {
+                    Object value = field.get(builder);
+
+                    if (value != null) {
+                        if (field.getType().getName().equals("java.lang.Integer")  
+                                || field.getType().getName().equals("java.lang.Long") 
+                                || field.getType().getName().equals("java.lang.Float")) {
+                            where.append(" AND b." + fieldName + " = " + value + " ");
+                        } else if (field.getType().getName().equals("java.lang.String")) {
+                            where.append(" AND b." + fieldName + " LIKE '%" + value + "%' ");
+                        }
                     }
                 }
             }
+        } catch (Exception e) {
+            e.printStackTrace();
         }
     }
 
-    private static void querySpecial(Map<String, Object> params, List<String> typeCode, StringBuilder where) {
-        String staffId = (String) params.get("staffId");
+    private static void querySpecial(BuildingSearchBuilder builder, StringBuilder where) {
+        Integer staffId = builder.getStaffId();
 
-        if (StringUtil.checkString(staffId)) {
-            where.append(" AND ab.staffid LIKE '%" + staffId + "%' ");
+        if (staffId != null) {
+            where.append(" AND ab.staffid = " + staffId + " ");
         }
 
-        String rentAreaFrom = (String) params.get("areaFrom");
-        String rentAreaTo = (String) params.get("areaTo");
+        Integer rentAreaFrom = builder.getRentAreaFrom();
+        Integer rentAreaTo = builder.getRentAreaTo();
 
-        if (StringUtil.checkString(rentAreaFrom) || StringUtil.checkString(rentAreaTo)) {
+        if (rentAreaFrom != null || rentAreaTo != null) {
             where.append(" AND EXISTS (SELECT * FROM rentarea ra WHERE ra.buildingid = b.id ");
 
-            if (StringUtil.checkString(rentAreaFrom)) {
+            if (rentAreaFrom != null) {
                 where.append(" AND ra.value >= " + rentAreaFrom + " ");
             }
 
-            if (StringUtil.checkString(rentAreaTo)) {
+            if (rentAreaTo != null) {
                 where.append(" AND ra.value <= " + rentAreaTo + " ");
             }
 
             where.append(" ) ");
         }
 
-        String rentPriceFrom = (String) params.get("rentPriceFrom");
-        String rentPriceTo = (String) params.get("rentPriceTo");
+        Integer rentPriceFrom = builder.getRentPriceFrom();
+        Integer rentPriceTo = builder.getRentPriceTo();
 
-        if (StringUtil.checkString(rentPriceFrom)) {
+        if (rentPriceFrom != null) {
             where.append(" AND b.rentprice >= " + rentPriceFrom + " ");
         }
 
-        if (StringUtil.checkString(rentPriceTo)) {
+        if (rentPriceTo != null) {
             where.append(" AND b.rentprice <= " + rentPriceTo + " ");
         }
+
+        List<String> typeCode = builder.getTypeBuilding();
 
         if (typeCode != null && !typeCode.isEmpty()) {
             String codes = typeCode.stream()

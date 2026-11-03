@@ -7,7 +7,9 @@ import java.util.Map;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
+import com.javaweb.builder.BuildingSearchBuilder;
 import com.javaweb.converter.BuildingDTOConverter;
+import com.javaweb.converter.BuildingSearchBuilderConverter;
 import com.javaweb.model.BuildingDTO;
 import com.javaweb.repository.BuildingRepository;
 import com.javaweb.repository.entity.BuildingEntity;
@@ -21,9 +23,14 @@ public class BuildingServiceImp implements BuildingService {
     @Autowired 
     private BuildingDTOConverter buildingDTOConverter;
 
+    @Autowired 
+    private BuildingSearchBuilderConverter buildingSearchBuilderConverter;
+
     @Override
     public List<BuildingDTO> findAll(Map<String, Object> params, List<String> typeCode) {
-        List<BuildingEntity> buildingEntities = buildingRepository.findAll(params, typeCode);
+        BuildingSearchBuilder builder = buildingSearchBuilderConverter.toBuildingSearchBuilder(params, typeCode);
+
+        List<BuildingEntity> buildingEntities = buildingRepository.findAll(builder);
 
         List<BuildingDTO> result = new ArrayList<>();
         
@@ -34,5 +41,4 @@ public class BuildingServiceImp implements BuildingService {
 
         return result;
     }
-
 }
