@@ -1,19 +1,63 @@
 package com.javaweb.repository.entity;
 
+import java.util.ArrayList;
+import java.util.List;
+
+import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
+import jakarta.persistence.FetchType;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
+import jakarta.persistence.Id;
+import jakarta.persistence.JoinColumn;
+import jakarta.persistence.ManyToOne;
+import jakarta.persistence.OneToMany;
+import jakarta.persistence.Table;
+
+@Entity 
+@Table(name = "building") 
 public class BuildingEntity {
+    @Id 
+    @GeneratedValue(strategy = GenerationType.IDENTITY) 
     private Long id;
+
+    @Column(name = "name")
     private String name;
-    private Long districtId;
+
+    @Column(name = "street") 
     private String street;
+
+    @Column(name = "ward")
     private String ward;
+
+    @Column(name = "numberofbasement")
     private Long numberOfBasement;
+
+    @Column(name = "floorarea")
     private Long floorArea;
+
+    @Column(name = "rentprice")
     private Long rentPrice;
-    private String rentArea;
+
+    @Column(name = "managername")
     private String managerName;
+
+    @Column(name = "managerphonenumber")
     private String managerPhoneNumber;
+
+    @Column(name = "servicefee")
     private String serviceFee;
+
+    @Column(name = "brokeragefee")
     private String brokerageFee;
+
+    @ManyToOne
+    @JoinColumn(name = "districtid")
+    private DistrictEntity district;
+
+    @OneToMany(mappedBy = "building", fetch = FetchType.LAZY)
+    private List<RentAreaEntity> rentAreas = new ArrayList<>();
+
 
     public Long getId() {
         return id;
@@ -29,14 +73,6 @@ public class BuildingEntity {
     
     public void setName(String name) {
         this.name = name;
-    }
-
-    public Long getDistrictId() {
-        return districtId;
-    }
-
-    public void setDistrictId(Long districtId) {
-        this.districtId = districtId;
     }
     
     public String getStreet() {
@@ -57,14 +93,6 @@ public class BuildingEntity {
     
     public Long getNumberOfBasement() {
         return numberOfBasement;
-    }
-    
-    public String getRentArea() {
-        return rentArea;
-    }
-
-    public void setRentArea(String rentArea) {
-        this.rentArea = rentArea;
     }
 
     public void setNumberOfBasement(Long numberOfBasement) {
@@ -117,5 +145,21 @@ public class BuildingEntity {
     
     public void setBrokerageFee(String brokerageFee) {
         this.brokerageFee = brokerageFee;
+    }
+
+    public DistrictEntity getDistrict() {
+        return district;
+    }
+
+    public void setDistrict(DistrictEntity district) {
+        this.district = district;
+    }
+
+    public List<RentAreaEntity> getRentAreas() {
+        return rentAreas;
+    }
+
+    public void setRentAreas(List<RentAreaEntity> rentAreas) {
+        this.rentAreas = rentAreas;
     }
 }

@@ -13,7 +13,7 @@ import org.springframework.web.context.request.WebRequest;
 import org.springframework.web.servlet.mvc.method.annotation.ResponseEntityExceptionHandler;
 
 import com.javaweb.CustomExceptions.FieldRequireException;
-import com.javaweb.model.ErrorResponesDTO;;
+import com.javaweb.model.ErrorResponesDTO;
 
 @ControllerAdvice 
 public class ControllerAdvisor extends ResponseEntityExceptionHandler {
