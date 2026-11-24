@@ -10,7 +10,7 @@ import jakarta.persistence.FetchType;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
-import jakarta.persistence.OneToMany;
+import jakarta.persistence.ManyToMany;
 import jakarta.persistence.Table;
 
 @Entity 
@@ -38,8 +38,8 @@ public class RoleEntity {
 	@Column(name = "modifiedby")
 	private String modifiedBy;
 
-    @OneToMany(mappedBy = "role", fetch = FetchType.LAZY)
-    private List<UserRoleEntity> userRoleEntities = new ArrayList<>();
+    @ManyToMany(mappedBy = "roles", fetch = FetchType.LAZY)
+    private List<UserEntity> users = new ArrayList<>();
 
 
     public Long getId() {
@@ -98,11 +98,11 @@ public class RoleEntity {
         this.modifiedBy = modifiedby;
     }
 
-    public List<UserRoleEntity> getUserRoleEntities() {
-        return userRoleEntities;
+    public List<UserEntity> getUsers() {
+        return users;
     }
 
-    public void setUserRoleEntities(List<UserRoleEntity> userRoleEntities) {
-        this.userRoleEntities = userRoleEntities;
-    }   
+    public void setUsers(List<UserEntity> users) {
+        this.users = users;
+    } 
 }
