@@ -22,7 +22,6 @@ import com.javaweb.service.BuildingService;
 
 import jakarta.persistence.EntityManager;
 import jakarta.persistence.PersistenceContext;
-import jakarta.transaction.Transactional;;
 
 @RestController
 public class BuildingAPI {
@@ -51,7 +50,6 @@ public class BuildingAPI {
     }
 
     @PostMapping(value="/api/building/")
-    @Transactional 
     public void createBuilding(@RequestBody BuildingRequestDTO buildingRequestDTO) {
         BuildingEntity buildingEntity = new BuildingEntity();
 
@@ -74,7 +72,6 @@ public class BuildingAPI {
     }
 
     @PutMapping(value="/api/building/")
-    @Transactional 
     public void updateBuilding(@RequestBody BuildingRequestDTO buildingRequestDTO) {
         BuildingEntity buildingEntity = buildingRepository.findById(buildingRequestDTO.getId()).get();
 
@@ -98,7 +95,6 @@ public class BuildingAPI {
     }
 
     @DeleteMapping(value="/api/building/{id}")
-    @Transactional
     public void deleteBuilding(@PathVariable Long id) {
         buildingRepository.deleteById(id);
         System.out.println("ok");
