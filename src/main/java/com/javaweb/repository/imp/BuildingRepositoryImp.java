@@ -40,8 +40,7 @@ public class BuildingRepositoryImp implements BuildingRepository {
 
     @Override
     public List<BuildingEntity> findAll(BuildingSearchBuilder builder) {
-        StringBuilder sql = new StringBuilder(" SELECT b.id, b.name, b.districtid, b.street, b.ward, b.numberofbasement, b.floorarea, b.rentprice, b.managername, b.managerphonenumber, b.servicefee, b.brokeragefee "
-                                            + " FROM building b ");
+        StringBuilder sql = new StringBuilder(" SELECT b.* FROM building b ");
 
         joinTable(builder, sql);
 
