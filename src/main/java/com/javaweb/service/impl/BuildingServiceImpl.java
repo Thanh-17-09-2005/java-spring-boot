@@ -1,4 +1,4 @@
-package com.javaweb.service.imp;
+package com.javaweb.service.impl;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -16,7 +16,7 @@ import com.javaweb.repository.entity.BuildingEntity;
 import com.javaweb.service.BuildingService;
 
 @Service 
-public class BuildingServiceImp implements BuildingService {
+public class BuildingServiceImpl implements BuildingService {
     @Autowired 
     private BuildingRepository buildingRepository;
 
@@ -31,6 +31,8 @@ public class BuildingServiceImp implements BuildingService {
         BuildingSearchBuilder builder = buildingSearchBuilderConverter.toBuildingSearchBuilder(params, typeCode);
 
         List<BuildingEntity> buildingEntities = buildingRepository.findAll(builder);
+
+        //List<BuildingEntity> buildingEntities = buildingRepository.findAll();
 
         List<BuildingDTO> result = new ArrayList<>();
         

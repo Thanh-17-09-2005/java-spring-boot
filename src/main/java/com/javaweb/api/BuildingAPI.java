@@ -15,6 +15,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 import com.javaweb.model.BuildingDTO;
 import com.javaweb.model.BuildingRequestDTO;
+import com.javaweb.repository.BuildingRepository;
 import com.javaweb.repository.entity.BuildingEntity;
 import com.javaweb.repository.entity.DistrictEntity;
 import com.javaweb.service.BuildingService;
@@ -31,16 +32,29 @@ public class BuildingAPI {
     @Autowired 
     private BuildingService buildingService;
 
+    @Autowired 
+    private BuildingRepository buildingRepository;
+
     @GetMapping(value="/api/building/")
     public List<BuildingDTO> getBuilding(@RequestParam Map<String, Object> params,
                                         @RequestParam (name="typeCode", required = false) List<String> typeCode) {
         return buildingService.findAll(params, typeCode);
     }
 
+    @GetMapping(value="/api/building/{id}")
+    public BuildingDTO getBuildingById(@PathVariable Long id) {
+        BuildingDTO result = new BuildingDTO();
+
+        // BuildingEntity buildingEntity = buildingRepository.findById(id).orElseThrow(() -> new RuntimeException("Building not found"));
+
+        return result;
+    }
+
     @PostMapping(value="/api/building/")
     @Transactional 
     public void createBuilding(@RequestBody BuildingRequestDTO buildingRequestDTO) {
         BuildingEntity buildingEntity = new BuildingEntity();
+
         buildingEntity.setName(buildingRequestDTO.getName());
         buildingEntity.setStreet(buildingRequestDTO.getStreet());
         buildingEntity.setWard(buildingRequestDTO.getWard());
@@ -54,7 +68,7 @@ public class BuildingAPI {
 
         buildingEntity.setDistrict(districtEntity);
 
-        entityManager.persist(buildingEntity);
+        buildingRepository.save(buildingEntity);
 
         System.out.println("ok");
     }
@@ -62,7 +76,8 @@ public class BuildingAPI {
     @PutMapping(value="/api/building/")
     @Transactional 
     public void updateBuilding(@RequestBody BuildingRequestDTO buildingRequestDTO) {
-        BuildingEntity buildingEntity = new BuildingEntity();
+        BuildingEntity buildingEntity = buildingRepository.findById(buildingRequestDTO.getId()).get();
+
         buildingEntity.setId(buildingRequestDTO.getId());
         buildingEntity.setName(buildingRequestDTO.getName());
         buildingEntity.setStreet(buildingRequestDTO.getStreet());
@@ -77,7 +92,7 @@ public class BuildingAPI {
 
         buildingEntity.setDistrict(districtEntity);
 
-        entityManager.merge(buildingEntity);
+        buildingRepository.save(buildingEntity);
 
         System.out.println("ok");
     }
@@ -85,8 +100,7 @@ public class BuildingAPI {
     @DeleteMapping(value="/api/building/{id}")
     @Transactional
     public void deleteBuilding(@PathVariable Long id) {
-        BuildingEntity buildingEntity = entityManager.find(BuildingEntity.class, id);
-        entityManager.remove(buildingEntity);
+        buildingRepository.deleteById(id);
         System.out.println("ok");
     }
 }
